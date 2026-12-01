@@ -1,94 +1,83 @@
-# MLflow MLOps Project
+<div align="center">
 
-A production-style Machine Learning project using **MLflow** for experiment tracking with the classic Iris dataset.
+# MLflow MLOps Pipeline
 
----
+**Experiment tracking, model comparison, and registry promotion for supervised classification.**
 
-## Project Structure
+MLflow · scikit-learn · Python
 
-```
-mlflow-mlops-project/
-│
-├── data/                          # Raw and processed datasets
-├── notebooks/
-│   └── experiment_tracking.ipynb  # Main experiment notebook
-├── src/
-│   └── utils/
-│       └── mlflow_setup.py        # MLflow experiment initialization module
-├── mlruns/                        # Auto-generated MLflow tracking directory
-├── requirements.txt               # Project dependencies
-└── README.md
-```
+</div>
 
 ---
 
-## Setup & Installation
+## 📌 Overview
 
-### 1. Create a virtual environment (recommended)
+A production-style MLOps workflow built on **MLflow**, covering the full experiment lifecycle on a classification task:
 
-```bash
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# macOS / Linux
-source venv/bin/activate
-```
+1. **Experiment tracking** — every training run logs parameters, metrics, and plot artifacts
+2. **Model comparison** — Logistic Regression vs Random Forest, with confusion matrices and a generated comparison report
+3. **Model Registry** — the best-performing run is automatically promoted to a versioned registered model
 
-### 2. Install dependencies
+## 🚀 Quick Start
 
 ```bash
+# 1. Environment
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+
+# 2. Train both models and log everything to MLflow
+python -m src.models.train_models
+
+# 3. Generate the model comparison report
+python -m src.reports.generate_comparison
+
+# 4. Register the best model in the MLflow Model Registry
+python -m src.models.register_model
+
+# 5. Explore the tracking UI
+mlflow ui    # → http://127.0.0.1:5000
 ```
 
----
+## 🧪 What Gets Logged
 
-## Running the Experiment
-
-### Option A: Run the Jupyter Notebook
-
-```bash
-jupyter notebook notebooks/experiment_tracking.ipynb
-```
-
-Run all cells. The **Run ID** will be printed in the output.
-
-### Option B: Run the setup module directly
-
-```bash
-python src/utils/mlflow_setup.py
-```
-
----
-
-## Starting the MLflow UI
-
-After running the experiment, launch the MLflow tracking UI:
-
-```bash
-mlflow ui
-```
-
-Then open your browser and navigate to:
-
-```
-http://127.0.0.1:5000
-```
-
-You will see the **MLflow_Iris_Experiment** experiment with all logged runs.
-
----
-
-## Key MLflow Functions Used
-
-| Function | Purpose |
+| Artifact | Logged by |
 |---|---|
-| `mlflow.set_experiment()` | Creates or sets the active experiment |
-| `mlflow.start_run()` | Starts a new MLflow run |
-| `run.info.run_id` | Retrieves the unique Run ID |
+| Hyperparameters (`C`, `n_estimators`, `max_depth`, ...) | `src/evaluation/metrics_logger.py` |
+| Metrics (accuracy, precision, recall, F1) | `src/evaluation/metrics_logger.py` |
+| Confusion-matrix & performance plots | `src/visualization/plot_generator.py` → `artifacts/plots/` |
+| Serialized models | `src/models/model_logger.py` |
+| Comparison report | `src/reports/generate_comparison.py` → `reports/model_comparison.md` |
+| Registered model version | `src/models/register_model.py` |
+
+## 📂 Project Structure
+
+```
+.
+├── notebooks/
+│   └── experiment_tracking.ipynb   # Guided walkthrough of the workflow
+├── src/
+│   ├── data/load_dataset.py       # Dataset loading & 80/20 split
+│   ├── models/
+│   │   ├── train_models.py        # LR + RF training with MLflow runs
+│   │   ├── model_logger.py        # Model logging utilities
+│   │   ├── register_model.py      # Best-run → Model Registry
+│   │   └── inference.py           # Load & serve the registered model
+│   ├── evaluation/metrics_logger.py
+│   ├── visualization/plot_generator.py
+│   ├── reports/generate_comparison.py
+│   ├── validation/payload_validator.py
+│   └── utils/                     # MLflow setup & notebook helpers
+├── artifacts/plots/               # Confusion matrices, comparison chart
+├── reports/model_comparison.md    # Generated evaluation report
+└── requirements.txt
+```
+
+## 🛠 Tech Stack
+
+`Python 3.9+` · `MLflow` (Tracking + Model Registry) · `scikit-learn` · `pandas` · `matplotlib / seaborn` · `Jupyter`
 
 ---
 
-## Expected Output
-
-- ✅ Run ID printed to console
-- ✅ Experiment `MLflow_Iris_Experiment` visible in MLflow UI at `http://127.0.0.1:5000`
+<div align="center">
+<sub>Built by <a href="https://github.com/zohairmaken">Zohair Maken</a></sub>
+</div>
